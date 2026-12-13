@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}Quản lý Sách (R01) - Quản lý Thư viện{% endblock %}
+
+{% block content %}
+<h1 data-testid="page-title">Quản lý Sách (R01)</h1>
+
+<div class="card">
+  <h2>{{ 'Cập nhật sách #' ~ edit_book.id if edit_book else 'Thêm sách mới' }}</h2>
+  <form
+    method="post"
+    action="{{ '/books/' ~ edit_book.id ~ '/update' if edit_book else '/books/create' }}"
+    novalidate
+    data-testid="book-form"
+  >
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="isbn">Mã ISBN (10 hoặc 13 số)</label>
+        <input id="isbn" name="isbn" type="text" value="{{ edit_book.isbn if edit_book else '' }}" placeholder="9786041000099" data-testid="book-isbn-input" />
+      </div>
+      <div class="form-group">
+        <label for="ten_sach">Tên sách (2–150 ký tự)</label>
+        <input id="ten_sach" name="ten_sach" type="text" value="{{ edit_book.ten_sach if edit_book else '' }}" placeholder="Nhập tên sách" data-testid="book-title-input" />
+      </div>
+      <div class="form-group">
+        <label for="tac_gia">Tác giả</label>
+        <input id="tac_gia" name="tac_gia" type="text" value="{{ edit_book.tac_gia if edit_book else '' }}" placeholder="Nhập tên tác giả" data-testid="book-author-input" />
+      </div>
+      <div class="form-group">
+        <label for="gia_bia">Giá bìa (10.000–5.000.000 VNĐ)</label>
+        <input id="gia_bia" name="gia_bia" type="number" value="{{ edit_book.gia_bia if edit_book else 100000 }}" data-testid="book-price-input" />
+      </div>
+      <div class="form-group">
+        <label for="so_ban_sao">Số bản sao (0–500)</label>
+        <input id="so_ban_sao" name="so_ban_sao" type="number" value="{{ edit_book.so_ban_sao if edit_book else 1 }}" data-testid="book-copies-input" />
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn btn-primary" data-testid="book-submit-btn">
+          {{ 'Lưu thay đổi' if edit_book else 'Thêm sách' }}
+        </button>
+        {% if edit_book %}
+          <a href="/books" class="btn btn-secondary" data-testid="book-cancel-edit-btn">Hủy</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Tìm kiếm &amp; lọc sách</h2>
+  <form method="get" action="/books" data-testid="book-filter-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="filter_ten_sach">Tên sách</label>
+        <input id="filter_ten_sach" name="ten_sach" type="text" value="{{ filters.ten_sach }}" placeholder="Từ khóa tên sách" data-testid="filter-book-title" />
+      </div>
+      <div class="form-group">
+        <label for="filter_tac_gia">Tác giả</label>
+        <input id="filter_tac_gia" name="tac_gia" type="text" value="{{ filters.tac_gia }}" placeholder="Từ khóa tác giả" data-testid="filter-book-author" />
+      </div>
+      <div class="form-group">
+        <label for="filter_trang_thai">Trạng thái</label>
+        <select id="filter_trang_thai" name="trang_thai" data-testid="filter-book-status">
+          <option value="" {{ 'selected' if filters.trang_thai == '' else '' }}>Tất cả</option>
+          <option value="CON_SACH" {{ 'selected' if filters.trang_thai == 'CON_SACH' else '' }}>Còn sách</option>
+          <option value="HET_SACH" {{ 'selected' if filters.trang_thai == 'HET_SACH' else '' }}>Hết sách</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn btn-primary" data-testid="filter-book-submit">Lọc sách</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Danh sách sách ({{ books | length }})</h2>
+  <div class="table-wrap">
+    <table data-testid="books-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>ISBN</th>
+          <th>Tên sách</th>
+          <th>Tác giả</th>
+          <th>Giá bìa (VNĐ)</th>
+          <th>Bản sao</th>
+          <th>Trạng thái</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for book in books %}
+        <tr data-testid="book-row-{{ book.id }}" data-isbn="{{ book.isbn }}">
+          <td>{{ book.id }}</td>
+          <td data-testid="book-isbn-{{ book.id }}">{{ book.isbn }}</td>
+          <td data-testid="book-title-{{ book.id }}">{{ book.ten_sach }}</td>
+          <td data-testid="book-author-{{ book.id }}">{{ book.tac_gia }}</td>
+          <td data-testid="book-price-{{ book.id }}">{{ "{:,}".format(book.gia_bia) }}</td>
+          <td data-testid="book-copies-{{ book.id }}">{{ book.so_ban_sao }}</td>
+          <td>
+            {% if book.con_sach %}
+              <span class="badge badge-green" data-testid="book-status-{{ book.id }}">CON_SACH</span>
+            {% else %}
+              <span class="badge badge-red" data-testid="book-status-{{ book.id }}">HET_SACH</span>
+            {% endif %}
+          </td>
+          <td>
+            <div class="actions-inline">
+              <a href="/books?edit_id={{ book.id }}" class="btn btn-secondary btn-sm" data-testid="book-edit-btn-{{ book.id }}">Sửa</a>
+              <form method="post" action="/books/{{ book.id }}/delete" class="inline-form">
+                <button type="submit" class="btn btn-danger btn-sm" data-testid="book-delete-btn-{{ book.id }}">Xóa</button>
+              </form>
+            </div>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="8" class="muted" data-testid="books-empty">Không có sách phù hợp.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

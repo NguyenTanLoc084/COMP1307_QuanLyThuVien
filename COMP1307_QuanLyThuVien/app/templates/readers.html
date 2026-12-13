@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Quản lý Độc giả (R02) - Quản lý Thư viện{% endblock %}
+
+{% block content %}
+<h1 data-testid="page-title">Quản lý Độc giả &amp; Loại thẻ (R02)</h1>
+
+<div class="card">
+  <h2>{{ 'Cập nhật độc giả #' ~ edit_reader.id if edit_reader else 'Thêm độc giả mới' }}</h2>
+  <form
+    method="post"
+    action="{{ '/readers/' ~ edit_reader.id ~ '/update' if edit_reader else '/readers/create' }}"
+    novalidate
+    data-testid="reader-form"
+  >
+    <div class="form-grid">
+      {% if not edit_reader %}
+      <div class="form-group">
+        <label for="ma_doc_gia">Mã độc giả</label>
+        <input id="ma_doc_gia" name="ma_doc_gia" type="text" placeholder="DG010" data-testid="reader-code-input" />
+      </div>
+      {% endif %}
+      <div class="form-group">
+        <label for="ho_ten">Họ tên độc giả</label>
+        <input id="ho_ten" name="ho_ten" type="text" value="{{ edit_reader.ho_ten if edit_reader else '' }}" placeholder="Độc giả Mẫu mới" data-testid="reader-name-input" />
+      </div>
+      <div class="form-group">
+        <label for="loai_the">Loại thẻ</label>
+        <select id="loai_the" name="loai_the" data-testid="reader-type-select">
+          <option value="SINH_VIEN" {{ 'selected' if edit_reader and edit_reader.loai_the == 'SINH_VIEN' else '' }}>SINH_VIEN (5 cuốn / 14 ngày)</option>
+          <option value="GIANG_VIEN" {{ 'selected' if edit_reader and edit_reader.loai_the == 'GIANG_VIEN' else '' }}>GIANG_VIEN (10 cuốn / 30 ngày)</option>
+          <option value="THUONG" {{ 'selected' if edit_reader and edit_reader.loai_the == 'THUONG' else '' }}>THUONG (3 cuốn / 7 ngày)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="trang_thai_the">Trạng thái thẻ</label>
+        <select id="trang_thai_the" name="trang_thai_the" data-testid="reader-status-select">
+          <option value="ACTIVE" {{ 'selected' if (not edit_reader) or edit_reader.trang_thai_the == 'ACTIVE' else '' }}>ACTIVE</option>
+          <option value="EXPIRED" {{ 'selected' if edit_reader and edit_reader.trang_thai_the == 'EXPIRED' else '' }}>EXPIRED</option>
+          <option value="LOCKED" {{ 'selected' if edit_reader and edit_reader.trang_thai_the == 'LOCKED' else '' }}>LOCKED</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="no_phat">Nợ phạt (VNĐ)</label>
+        <input id="no_phat" name="no_phat" type="number" value="{{ edit_reader.no_phat if edit_reader else 0 }}" data-testid="reader-debt-input" />
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn btn-primary" data-testid="reader-submit-btn">
+          {{ 'Lưu thay đổi' if edit_reader else 'Thêm độc giả' }}
+        </button>
+        {% if edit_reader %}
+          <a href="/readers" class="btn btn-secondary" data-testid="reader-cancel-edit-btn">Hủy</a>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Danh sách độc giả ({{ readers | length }})</h2>
+  <div class="table-wrap">
+    <table data-testid="readers-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Mã độc giả</th>
+          <th>Họ tên</th>
+          <th>Loại thẻ</th>
+          <th>Hạn mức</th>
+          <th>Đang mượn</th>
+          <th>Trạng thái</th>
+          <th>Nợ phạt (VNĐ)</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for reader in readers %}
+        <tr data-testid="reader-row-{{ reader.id }}" data-code="{{ reader.ma_doc_gia }}">
+          <td>{{ reader.id }}</td>
+          <td data-testid="reader-code-{{ reader.id }}">{{ reader.ma_doc_gia }}</td>
+          <td data-testid="reader-name-{{ reader.id }}">{{ reader.ho_ten }}</td>
+          <td data-testid="reader-type-{{ reader.id }}">{{ reader.loai_the }}</td>
+          <td data-testid="reader-limit-{{ reader.id }}">{{ reader.han_muc }} cuốn / {{ reader.thoi_han_muon }} ngày</td>
+          <td data-testid="reader-borrowing-{{ reader.id }}">{{ reader.so_sach_dang_muon }}</td>
+          <td>
+            {% if reader.trang_thai_the == 'ACTIVE' %}
+              <span class="badge badge-green" data-testid="reader-status-{{ reader.id }}">ACTIVE</span>
+            {% elif reader.trang_thai_the == 'EXPIRED' %}
+              <span class="badge badge-yellow" data-testid="reader-status-{{ reader.id }}">EXPIRED</span>
+            {% else %}
+              <span class="badge badge-red" data-testid="reader-status-{{ reader.id }}">LOCKED</span>
+            {% endif %}
+          </td>
+          <td data-testid="reader-debt-{{ reader.id }}">{{ "{:,}".format(reader.no_phat) }}</td>
+          <td>
+            <a href="/readers?edit_id={{ reader.id }}" class="btn btn-secondary btn-sm" data-testid="reader-edit-btn-{{ reader.id }}">Sửa</a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="9" class="muted" data-testid="readers-empty">Chưa có độc giả nào.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

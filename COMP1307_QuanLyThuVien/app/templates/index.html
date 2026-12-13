@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan - Quản lý Thư viện{% endblock %}
+
+{% block content %}
+<h1 data-testid="page-title">Tổng quan Hệ thống Quản lý Thư viện</h1>
+
+<div class="stats-grid">
+  <div class="stat-card" data-testid="stat-total-books">
+    <div class="stat-label">Tổng đầu sách</div>
+    <div class="stat-value">{{ stats.total_books }}</div>
+  </div>
+  <div class="stat-card" data-testid="stat-available-books">
+    <div class="stat-label">Đầu sách còn bản sao</div>
+    <div class="stat-value">{{ stats.available_books }}</div>
+  </div>
+  <div class="stat-card" data-testid="stat-total-readers">
+    <div class="stat-label">Tổng số độc giả</div>
+    <div class="stat-value">{{ stats.total_readers }}</div>
+  </div>
+  <div class="stat-card" data-testid="stat-active-loans">
+    <div class="stat-label">Phiếu đang mượn</div>
+    <div class="stat-value">{{ stats.active_loans }}</div>
+  </div>
+  <div class="stat-card" data-testid="stat-overdue-loans">
+    <div class="stat-label">Phiếu quá hạn</div>
+    <div class="stat-value">{{ stats.overdue_loans }}</div>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Đặc tả nghiệp vụ (R01 – R04)</h2>
+  <ul>
+    <li><strong>R01 – Quản lý sách:</strong> Thêm, sửa, xóa, lọc sách theo tên, tác giả, trạng thái còn sách; kiểm tra ràng buộc ISBN (10/13 số), tên sách (2–150 ký tự), giá bìa (10.000–5.000.000 VNĐ), số bản sao (0–500).</li>
+    <li><strong>R02 – Quản lý độc giả &amp; loại thẻ:</strong> SINH_VIEN (5 cuốn / 14 ngày), GIANG_VIEN (10 cuốn / 30 ngày), THUONG (3 cuốn / 7 ngày); trạng thái ACTIVE / EXPIRED / LOCKED.</li>
+    <li><strong>R03 – Mượn, trả, gia hạn sách:</strong> Kiểm tra bản sao, trạng thái thẻ, hạn mức và nợ phạt; gia hạn tối đa 1 lần (+7 ngày) khi chưa quá hạn.</li>
+    <li><strong>R04 – Tính tiền phạt:</strong> 1–7 ngày: 5.000đ/ngày; 8–30 ngày: +10.000đ/ngày; &gt;30 ngày: +50.000đ và khóa thẻ; mất sách: +100% giá bìa; trần phạt tối đa 200% giá bìa.</li>
+  </ul>
+</div>
+{% endblock %}

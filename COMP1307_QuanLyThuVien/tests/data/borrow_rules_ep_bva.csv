@@ -1,0 +1,18 @@
+case_id,loai_the,trang_thai_the,so_sach_dang_muon,so_ban_sao_con,no_phat,expected_duoc_muon,expected_reason_substr
+BR01,SINH_VIEN,ACTIVE,0,1,0,true,Đủ điều kiện
+BR02,SINH_VIEN,ACTIVE,4,5,0,true,Đủ điều kiện
+BR03,SINH_VIEN,ACTIVE,5,5,0,false,hạn mức
+BR04,GIANG_VIEN,ACTIVE,9,2,0,true,Đủ điều kiện
+BR05,GIANG_VIEN,ACTIVE,10,2,0,false,hạn mức
+BR06,THUONG,ACTIVE,2,1,0,true,Đủ điều kiện
+BR07,THUONG,ACTIVE,3,1,0,false,hạn mức
+BR08,SINH_VIEN,EXPIRED,0,5,0,false,hết hạn
+BR09,GIANG_VIEN,LOCKED,0,5,0,false,bị khóa
+BR10,THUONG,ACTIVE,0,0,0,false,hết bản sao
+BR11,SINH_VIEN,ACTIVE,1,3,1,false,nợ phạt
+BR12,GIANG_VIEN,ACTIVE,0,10,50000,false,nợ phạt
+BR13,KHACH,ACTIVE,0,5,0,false,Loại thẻ không hợp lệ
+BR14,SINH_VIEN,UNKNOWN,0,5,0,false,Trạng thái thẻ không hợp lệ
+BR15,SINH_VIEN,ACTIVE,-1,5,0,false,không được âm
+BR16,SINH_VIEN,ACTIVE,0,-1,0,false,không được âm
+BR17,SINH_VIEN,ACTIVE,0,5,-1000,false,không được âm
