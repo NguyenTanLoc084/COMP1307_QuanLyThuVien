@@ -348,3 +348,19 @@ def test_r04_report_lost_book_adds_cover_price_and_does_not_restock(client: Test
     books_after = client.get("/api/books").json()
     book4_after = next(b for b in books_after if b["id"] == 4)
     assert book4_after["so_ban_sao"] == copies_before - 1
+
+
+def test_r03_return_date_before_borrow_date_rejected(client: TestClient) -> None:
+    """Regression test: returning a book with ngay_tra < ngay_muon must be rejected (HTTP 400)."""
+    borrow_date = date(2026, 5, 10)
+    loan = client.post(
+        "/api/loans",
+        json={"book_id": 6, "reader_id": 1, "ngay_muon": borrow_date.isoformat()},
+    ).json()
+
+    invalid_return = client.post(
+        f"/api/loans/{loan['id']}/return",
+        json={"trang_thai_sach": "DA_TRA", "ngay_tra": "2026-05-05"},
+    )
+    assert invalid_return.status_code == 400
+    assert "trước ngày mượn" in invalid_return.json()["detail"]
