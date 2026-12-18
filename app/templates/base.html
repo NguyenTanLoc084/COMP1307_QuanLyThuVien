@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}Quản lý Thư viện - COMP1307{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" data-testid="nav-brand">Thư viện COMP1307</a>
+    <nav class="nav">
+      <a href="/" class="{{ 'active' if active_nav == 'home' else '' }}" data-testid="nav-home">Tổng quan</a>
+      <a href="/books" class="{{ 'active' if active_nav == 'books' else '' }}" data-testid="nav-books">Sách (R01)</a>
+      <a href="/readers" class="{{ 'active' if active_nav == 'readers' else '' }}" data-testid="nav-readers">Độc giả (R02)</a>
+      <a href="/loans" class="{{ 'active' if active_nav == 'loans' else '' }}" data-testid="nav-loans">Mượn / Trả (R03-R04)</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    {% if msg %}
+      <div class="alert alert-success" data-testid="alert-success">{{ msg }}</div>
+    {% endif %}
+    {% if err %}
+      <div class="alert alert-error" data-testid="alert-error">{{ err }}</div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

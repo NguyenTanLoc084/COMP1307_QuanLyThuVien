@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% block title %}Mượn, Trả & Gia hạn (R03-R04) - Quản lý Thư viện{% endblock %}
+
+{% block content %}
+<h1 data-testid="page-title">Quản lý Mượn, Trả &amp; Gia hạn (R03 – R04)</h1>
+
+<div class="card">
+  <h2>Tạo phiếu mượn sách</h2>
+  <form method="post" action="/loans/create" novalidate data-testid="loan-create-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="reader_id">Độc giả</label>
+        <select id="reader_id" name="reader_id" data-testid="loan-reader-select">
+          {% for r in readers %}
+            <option value="{{ r.id }}">
+              {{ r.ma_doc_gia }} - {{ r.ho_ten }} ({{ r.loai_the }} | {{ r.trang_thai_the }} | Nợ: {{ "{:,}".format(r.no_phat) }}đ)
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="book_id">Sách</label>
+        <select id="book_id" name="book_id" data-testid="loan-book-select">
+          {% for b in books %}
+            <option value="{{ b.id }}">
+              {{ b.isbn }} - {{ b.ten_sach }} (Còn: {{ b.so_ban_sao }})
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="ngay_muon">Ngày mượn</label>
+        <input id="ngay_muon" name="ngay_muon" type="date" value="{{ today_iso }}" data-testid="loan-date-input" />
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn btn-primary" data-testid="loan-submit-btn">Tạo phiếu mượn</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Lọc phiếu mượn</h2>
+  <form method="get" action="/loans" data-testid="loan-filter-form">
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="filter_loan_status">Trạng thái phiếu</label>
+        <select id="filter_loan_status" name="trang_thai" data-testid="filter-loan-status">
+          <option value="" {{ 'selected' if filter_status == '' else '' }}>Tất cả</option>
+          <option value="DANG_MUON" {{ 'selected' if filter_status == 'DANG_MUON' else '' }}>DANG_MUON</option>
+          <option value="GIA_HAN" {{ 'selected' if filter_status == 'GIA_HAN' else '' }}>GIA_HAN</option>
+          <option value="QUA_HAN" {{ 'selected' if filter_status == 'QUA_HAN' else '' }}>QUA_HAN</option>
+          <option value="DA_TRA" {{ 'selected' if filter_status == 'DA_TRA' else '' }}>DA_TRA</option>
+          <option value="MAT_SACH" {{ 'selected' if filter_status == 'MAT_SACH' else '' }}>MAT_SACH</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <button type="submit" class="btn btn-primary" data-testid="filter-loan-submit">Lọc phiếu</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <h2>Danh sách phiếu mượn ({{ loans | length }})</h2>
+  <div class="table-wrap">
+    <table data-testid="loans-table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Độc giả</th>
+          <th>Sách</th>
+          <th>Ngày mượn</th>
+          <th>Hạn trả</th>
+          <th>Ngày trả</th>
+          <th>Gia hạn</th>
+          <th>Trạng thái</th>
+          <th>Tiền phạt (VNĐ)</th>
+          <th>Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for loan in loans %}
+        <tr data-testid="loan-row-{{ loan.id }}">
+          <td>{{ loan.id }}</td>
+          <td>{{ loan.reader_code }} - {{ loan.reader_name }}</td>
+          <td>{{ loan.book_title }}</td>
+          <td>{{ loan.ngay_muon }}</td>
+          <td data-testid="loan-due-{{ loan.id }}">{{ loan.han_tra }}</td>
+          <td>{{ loan.ngay_tra or '-' }}</td>
+          <td data-testid="loan-renew-count-{{ loan.id }}">{{ loan.so_lan_gia_han }}</td>
+          <td>
+            {% if loan.trang_thai == 'DANG_MUON' %}
+              <span class="badge badge-blue" data-testid="loan-status-{{ loan.id }}">DANG_MUON</span>
+            {% elif loan.trang_thai == 'GIA_HAN' %}
+              <span class="badge badge-yellow" data-testid="loan-status-{{ loan.id }}">GIA_HAN</span>
+            {% elif loan.trang_thai == 'QUA_HAN' %}
+              <span class="badge badge-red" data-testid="loan-status-{{ loan.id }}">QUA_HAN</span>
+            {% elif loan.trang_thai == 'DA_TRA' %}
+              <span class="badge badge-green" data-testid="loan-status-{{ loan.id }}">DA_TRA</span>
+            {% else %}
+              <span class="badge badge-red" data-testid="loan-status-{{ loan.id }}">MAT_SACH</span>
+            {% endif %}
+          </td>
+          <td data-testid="loan-fine-{{ loan.id }}">{{ "{:,}".format(loan.tien_phat) }}</td>
+          <td>
+            {% if loan.trang_thai in ['DANG_MUON', 'GIA_HAN', 'QUA_HAN'] %}
+              <div class="actions-inline">
+                <form method="post" action="/loans/{{ loan.id }}/renew" class="inline-form">
+                  <button type="submit" class="btn btn-warning btn-sm" data-testid="loan-renew-btn-{{ loan.id }}">Gia hạn</button>
+                </form>
+                <form method="post" action="/loans/{{ loan.id }}/return" class="inline-form">
+                  <input type="hidden" name="trang_thai_sach" value="DA_TRA" />
+                  <input type="date" name="ngay_tra" value="{{ today_iso }}" class="date-sm" data-testid="loan-return-date-{{ loan.id }}" />
+                  <button type="submit" class="btn btn-primary btn-sm" data-testid="loan-return-btn-{{ loan.id }}">Trả sách</button>
+                </form>
+                <form method="post" action="/loans/{{ loan.id }}/return" class="inline-form">
+                  <input type="hidden" name="trang_thai_sach" value="MAT_SACH" />
+                  <input type="date" name="ngay_tra" value="{{ today_iso }}" class="date-sm" data-testid="loan-lost-date-{{ loan.id }}" />
+                  <button type="submit" class="btn btn-danger btn-sm" data-testid="loan-lost-btn-{{ loan.id }}">Báo mất</button>
+                </form>
+              </div>
+            {% else %}
+              <span class="muted">Đã hoàn tất</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="10" class="muted" data-testid="loans-empty">Chưa có phiếu mượn nào.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
