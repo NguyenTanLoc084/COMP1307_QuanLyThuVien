@@ -297,6 +297,12 @@ def _return_loan_action(
         raise HTTPException(status_code=400, detail="Phiếu mượn này đã được xử lý trả/mất sách")
 
     ngay_tra = payload.ngay_tra or date.today()
+    ngay_muon = date.fromisoformat(row["ngay_muon"])
+    if ngay_tra < ngay_muon:
+        raise HTTPException(
+            status_code=400,
+            detail="Ngày trả không được trước ngày mượn",
+        )
     han_tra = date.fromisoformat(row["han_tra"])
     so_ngay_qua_han = (ngay_tra - han_tra).days
 
